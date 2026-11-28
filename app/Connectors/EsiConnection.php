@@ -2054,16 +2054,14 @@ class EsiConnection
     }
 
     /**
-     * Get the cache key expiration seconds
+     * Get the cache key expiration time
      * Takes the array output of the model function *withHTTPInfo()
      *
      * @param array $time
      */
-    public function getCacheExpirationTime($time): int
+    public function getCacheExpirationTime($time): Carbon
     {
-        $time = $time[2]['Expires'][0];
-        $time = Carbon::parse($time);
-        return $time->diffInMinutes(now());
+        return Carbon::parse($time[2]['Expires'][0]);
     }
 
     /**
@@ -2086,7 +2084,7 @@ class EsiConnection
         }
         $accessToken = (string) $token->token;
 
-        Cache::add($cache_key, $accessToken, Carbon::parse($token->expires)->diffInMinutes(now()));
+        Cache::add($cache_key, $accessToken, Carbon::parse($token->expires));
 
         return $accessToken;
     }
