@@ -934,7 +934,6 @@ class EsiConnection
                 'id' => $item->getTypeId(),
                 'price' => $price,
                 'value' => $price,
-                'location' => $this->getLocationName($item->getLocationId()),
                 'items' => [],
             ];
 
@@ -2140,7 +2139,6 @@ class EsiConnection
             'id' => $item->getTypeId(),
             'price' => $price,
             'value' => $price,
-            'location' => $this->getLocationName($item->getLocationId()),
             'container' => false,
             'items' => [],
         ];
