@@ -1137,12 +1137,15 @@ class EsiConnection
         $out = [];
         $unique_type_ids = [];
 
-        $character_ids = [];
-        array_map(function ($e) use (&$character_ids) {
-            $character_ids[] = ['id' => $e->getAcceptorId(), 'type' => 'character'];
-            $character_ids[] = ['id' => $e->getIssuerId(), 'type' => 'character'];
-        }, $contracts[0]);
-        $character_names = $this->lookupNames($character_ids);
+        $party_ids = [];
+        foreach ($contracts[0] as $contract) {
+            $party_ids[] = ['id' => $contract->getIssuerId()];
+            $party_ids[] = ['id' => $contract->getAcceptorId()];
+            if ($contract->getAvailability() != 'public') {
+                $party_ids[] = ['id' => $contract->getAssigneeId()];
+            }
+        }
+        $names = array_column($this->lookupNames($party_ids), 'name', 'id');
 
         foreach ($contracts[0] as $contract) {
             $model_items = $model->getCharactersCharacterIdContractsContractIdItems(
@@ -1184,32 +1187,13 @@ class EsiConnection
                     break;
             }
 
-            $assignee = $this->getCharacterName($contract->getAssigneeId());
-
-            if ($assignee == "Unknown Character") {
-                try {
-                    $assignee = $this->getCorporationName($contract->getAssigneeId());
-                } catch (Exception) {
-                    $assignee = "Unknown Assignee";
-                }
-            }
-
-            $assignee = ($assignee == null) ? "Unknown" : $assignee;
-
-            $acceptor = array_filter($character_names, function ($e) use (&$contract) {
-                return $e->id == $contract->getAcceptorId();
-            });
-
-            if ($contract->getAcceptorId() > 0) {
-                $acceptor = sizeof($acceptor) > 0 ? array_pop($acceptor)->name : "Unknown Acceptor";
-            } else {
-                $acceptor = '';
-            }
-
-            $issuer = array_filter($character_names, function ($e) use (&$contract) {
-                return $e->id == $contract->getIssuerId();
-            });
-            $issuer = sizeof($issuer) > 0 ? array_pop($issuer)->name : "Unknown Issuer";
+            $assignee = $contract->getAvailability() == 'public' ?
+                'Public' :
+                ($names[$contract->getAssigneeId()] ?? 'Unknown');
+            $acceptor = $contract->getAcceptorId() > 0 ?
+                ($names[$contract->getAcceptorId()] ?? 'Unknown') :
+                '';
+            $issuer = $names[$contract->getIssuerId()] ?? 'Unknown';
 
             $out[] = [
                 'id' => $contract->getContractId(),
@@ -2018,36 +2002,34 @@ class EsiConnection
      */
     public function lookupNames($ids): array
     {
-        if (sizeof($ids) == 0) {
-            return [];
+        $names = [];
+        foreach (array_chunk(array_unique(array_column($ids, 'id')), 1000) as $chunk) {
+            $names = array_merge($names, $this->resolveNames($chunk));
+        }
+
+        return $names;
+    }
+
+    /**
+     * ESI returns 404 for the full request if one ID is invalid, so split the IDs to find the invalid ones.
+     */
+    private function resolveNames(array $ids): array
+    {
+        try {
+            return json_decode($this->eseye->setBody($ids)->invoke('post', '/universe/names')->raw);
+        } catch (RequestFailedException $e) {
+            if ($e->getEsiResponse()->getErrorCode() != 404) {
+                throw $e;
+            }
+        }
+
+        if (count($ids) == 1) {
+            return [(object) ['id' => $ids[0], 'name' => "Unknown ID ($ids[0])", 'category' => 'unknown']];
         }
 
         $names = [];
-        $ids = array_unique(array_column($ids, 'id'));
-        $chunked_names = array_chunk($ids, 100);
-
-        foreach ($chunked_names as $lookupChunk) {
-            try {
-                $res = $this->eseye->setBody($lookupChunk)->invoke('post', '/universe/names');
-                $res = json_decode($res->raw);
-                $names = array_merge($names, $res);
-            } catch (\Exception) {
-                // One of the IDs was invalid - step through them one by one
-                foreach ($lookupChunk as $id) {
-                    try {
-                        $res = $this->eseye->setBody([$id])->invoke('post', '/universe/names');
-                        $res = json_decode($res->raw);
-                        $names = array_merge($names, $res);
-                    } catch (Exception) {
-                        // Found the invalid one - append it as an object in the proper format
-                        $names[] = json_decode(json_encode([
-                            'id' => $id,
-                            'name' => 'Unknown ID (' . $id . ')',
-                            'category' => 'unknown',
-                        ]));
-                    }
-                }
-            }
+        foreach (array_chunk($ids, (int) ceil(count($ids) / 10)) as $part) {
+            $names = array_merge($names, $this->resolveNames($part));
         }
 
         return $names;
