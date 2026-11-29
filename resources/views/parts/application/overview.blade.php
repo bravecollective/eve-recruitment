@@ -42,11 +42,11 @@
                     </div>
                     <div class="list-group-item d-flex justify-content-between align-items-center bg-dark text-white">
                         <strong>Last Login</strong>
-                        {{ $login_details['last_login']->format('Y-m-d H:i:s') }}
+                        {{ $login_details?->getLastLogin()?->format('Y-m-d H:i:s') ?? 'Unknown' }}
                     </div>
                     <div class="list-group-item d-flex justify-content-between align-items-center bg-dark text-white">
                         <strong>Last Logout</strong>
-                        {{ $login_details['last_logout']->format('Y-m-d H:i:s') }}
+                        {{ $login_details?->getLastLogout()?->format('Y-m-d H:i:s') ?? 'Unknown' }}
                     </div>
                 </ul>
                 <br />
