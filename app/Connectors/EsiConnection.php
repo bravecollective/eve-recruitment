@@ -575,7 +575,7 @@ class EsiConnection
             $mail->contents = Cache::get($mailBodyCacheKey . $mailId);
         } else {
             $mail->contents = $mail->getBody();
-            Cache::add($mailBodyCacheKey . $mailId, $mail->contents, env('CACHE_TIME', 3264));
+            Cache::add($mailBodyCacheKey . $mailId, $mail->contents, env('CACHE_TIME', 172800));
         }
 
         $mail->recipients = [];
@@ -1341,7 +1341,7 @@ class EsiConnection
                 $res = (object) ['raw' => '[]'];
             }
             $races = json_decode($res->raw);
-            Cache::add($cache_key, $races, env('CACHE_TIME', 3264));
+            Cache::add($cache_key, $races, env('CACHE_TIME', 172800));
         }
 
         foreach ($races as $race) {
@@ -1369,7 +1369,7 @@ class EsiConnection
                 return "UNKNOWN";
             }
             $ancestries = json_decode($res->raw);
-            Cache::add($cache_key, $ancestries, env('CACHE_TIME', 3264));
+            Cache::add($cache_key, $ancestries, env('CACHE_TIME', 172800));
         }
 
         foreach ($ancestries as $ancestry) {
@@ -1399,7 +1399,7 @@ class EsiConnection
         } else {
             $res = $this->eseye->invoke('get', '/universe/bloodlines/');
             $bloodlines = json_decode($res->raw);
-            Cache::add($cache_key, $bloodlines, env('CACHE_TIME', 3264));
+            Cache::add($cache_key, $bloodlines, env('CACHE_TIME', 172800));
         }
 
         foreach ($bloodlines as $bloodline) {
@@ -1490,7 +1490,7 @@ class EsiConnection
                 ('Unknown Type ' . $each_killmail->victim->ship_type_id);
         }
 
-        Cache::add($cache_key, $killmails, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $killmails, env('CACHE_TIME', 172800));
 
         return $killmails;
     }
@@ -1636,7 +1636,7 @@ class EsiConnection
         ]);
         $allianceName = (string) $alliance_info->name;
 
-        Cache::add($cache_key, $allianceName, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $allianceName, env('CACHE_TIME', 172800));
 
         return $allianceName;
     }
@@ -1667,7 +1667,7 @@ class EsiConnection
         ]);
         $allianceTicker = (string) $alliance_info->ticker;
 
-        Cache::add($cache_key, $allianceTicker, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $allianceTicker, env('CACHE_TIME', 172800));
 
         return $allianceTicker;
     }
@@ -1698,7 +1698,7 @@ class EsiConnection
         ]);
         $corporationName = (string) $corp_info->name;
 
-        Cache::add($cache_key, $corporationName, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $corporationName, env('CACHE_TIME', 172800));
 
         return $corporationName;
     }
@@ -1733,7 +1733,7 @@ class EsiConnection
 
         $characterName = (string) $char->name;
 
-        Cache::add($cache_key, $characterName, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $characterName, env('CACHE_TIME', 172800));
 
         return $characterName;
     }
@@ -1779,7 +1779,7 @@ class EsiConnection
         /** @noinspection PhpCastIsUnnecessaryInspection */
         $name = (string) $res->getName();
 
-        Cache::add($cache_key, $name, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $name, env('CACHE_TIME', 172800));
 
         return $name;
     }
@@ -1806,7 +1806,7 @@ class EsiConnection
         ]);
         $systemName = (string) $res->name;
 
-        Cache::add($cache_key, $systemName, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $systemName, env('CACHE_TIME', 172800));
 
         return $systemName;
     }
@@ -1839,7 +1839,7 @@ class EsiConnection
         ]);
         $regionName = (string) $region->name;
 
-        Cache::add($cache_key, $regionName, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $regionName, env('CACHE_TIME', 172800));
 
         return $regionName;
     }
@@ -1866,7 +1866,7 @@ class EsiConnection
         ]);
         $stationName = (string) $res->name;
 
-        Cache::add($cache_key, $stationName, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $stationName, env('CACHE_TIME', 172800));
 
         return $stationName;
     }
@@ -1991,7 +1991,7 @@ class EsiConnection
         }
         $name = (string) $data[0]->name;
 
-        Cache::add($cache_key, $name, env('CACHE_TIME', 3264));
+        Cache::add($cache_key, $name, env('CACHE_TIME', 172800));
 
         return $name;
     }
@@ -2190,7 +2190,7 @@ class EsiConnection
         if ($id >= 60000000 && $id <= 64000000) {
             try {
                 $res = $this->getStationName($id);
-                Cache::add($cache_key, $res, env('CACHE_TIME', 3264));
+                Cache::add($cache_key, $res, env('CACHE_TIME', 172800));
                 return $res;
             } catch (Exception) {
             }
@@ -2206,12 +2206,12 @@ class EsiConnection
 
         try {
             $res = $this->getStructureName($id);
-            Cache::add($cache_key, $res, env('CACHE_TIME', 3264));
+            Cache::add($cache_key, $res, env('CACHE_TIME', 172800));
             return $res;
         } catch (Exception) {
         }
 
-        Cache::add($cache_key, "Unknown Location", env('CACHE_TIME', 3264));
+        Cache::add($cache_key, "Unknown Location", env('CACHE_TIME', 172800));
         return "Unknown Location";
     }
 }
