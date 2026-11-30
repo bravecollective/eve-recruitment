@@ -907,7 +907,10 @@ class EsiConnection
             // processed first, if the item's location ID is in $parentItems it is asset safety wrap
             if (
                 array_key_exists($item->getLocationId(), $parentItems) ||
-                !in_array($item->getLocationFlag(), $stationContentLocationFlags)
+                (
+                    !in_array($item->getLocationFlag(), $stationContentLocationFlags) &&
+                    $item->getLocationType() != "solar_system"
+                )
             ) {
                 continue;
             }
@@ -2187,11 +2190,18 @@ class EsiConnection
             return Cache::get($cache_key);
         }
 
-        if ($id >= 60000000 && $id <= 64000000) {
+        if ($id >= 60000000 && $id < 70000000) {
             try {
                 $res = $this->getStationName($id);
                 Cache::add($cache_key, $res, env('CACHE_TIME', 172800));
                 return $res;
+            } catch (Exception) {
+            }
+        } elseif ($id >= 30000000 && $id < 40000000) {
+            try {
+                $res = $this->getSystemName($id);
+                Cache::add($cache_key, ("In Space (" . $res . ")"), env('CACHE_TIME', 172800));
+                return "In Space (" . $res . ")";
             } catch (Exception) {
             }
         } else {
@@ -2211,7 +2221,7 @@ class EsiConnection
         } catch (Exception) {
         }
 
-        Cache::add($cache_key, "Unknown Location", env('CACHE_TIME', 172800));
-        return "Unknown Location";
+        Cache::add($cache_key, ("Unknown Location " . $id), env('CACHE_TIME', 172800));
+        return "Unknown Location " . $id;
     }
 }
